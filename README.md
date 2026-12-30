@@ -10,6 +10,7 @@ Site: https://peloylaaa.github.io/a1-kampi/
 - `dersler.js`: günler, kelimeler, diyaloglar, alıştırmalar
 - `gramer.js`: gramer anlatımı
 - `resim.js`: çizimler
+- `pdf/`: günlük çalışma kâğıtları
 - `sesler.js` ve `ses/`: Almanca ses dosyaları
 
 Ders metninde bir Almanca cümleyi değiştirirsen o cümlenin ses dosyası artık eşleşmez. Site bu durumda telefonun kendi sesini kullanır.

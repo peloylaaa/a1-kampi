@@ -28,7 +28,7 @@ main{max-width:640px;margin:auto;padding:0 20px 130px;min-height:100vh}
 .top b{flex:1;line-height:1.25}.top small{display:block;font-weight:700;color:var(--mute);font-size:15px}
 /* yol haritası */
 .hero{background:var(--c);margin:0 calc(50% - 50vw);padding:26px 20px 0;text-align:center;overflow:hidden}.hero p{max-width:30ch;margin:8px auto 0;font-weight:700}.duo{display:flex;justify-content:center;gap:26px;margin-top:14px}.duo svg{width:132px;display:block}
-.now{border:3px solid var(--ink);border-radius:22px;padding:18px 20px;margin:24px 0 8px;background:color-mix(in srgb,var(--c) 35%,#fff)}.now p{font-weight:700}.now .big{margin-top:14px}
+.now{border:3px solid var(--ink);border-radius:22px;padding:18px 20px;margin:24px 0 8px;background:color-mix(in srgb,var(--c) 35%,#fff)}.now p{font-weight:700}.now .big{margin-top:14px}.sayac{display:flex;gap:8px;margin-top:14px}.sayac span{flex:1;background:var(--paper);border-radius:14px;padding:10px 4px 8px;text-align:center;font-size:15px;font-weight:700;line-height:1.2}.sayac b{display:block;font:800 32px/1.05 "Baloo 2",sans-serif;font-variant-numeric:tabular-nums}
 .road{list-style:none;margin:18px 0 0;padding:0}.road li{position:relative}.road li+li::before{content:"";position:absolute;left:31px;top:-14px;height:28px;border-left:5px dotted #2b214055}
 .road button{display:flex;align-items:center;gap:16px;width:100%;border:0;background:none;text-align:left;padding:10px 0;position:relative}.road i{flex:none;width:66px;height:66px;border-radius:50%;background:var(--d);display:grid;place-items:center;position:relative;border:4px solid var(--d)}.road svg{width:42px;display:block}
 .road b{display:block;font:800 20px/1.2 "Baloo 2",sans-serif}.road small{font-size:15px;color:var(--mute);font-weight:700}.road .bugun i{border-color:var(--ink)}
@@ -216,15 +216,19 @@ const choose=()=>[['mini','25 dakika','Mini program','Kısa tekrar, gramer özet
 
 // Günün simgeleri: sarı zeminde kaybolan güneş ve ay yerine 1. günde ev, ağaç, çiçek
 const yuz=i=>i==6?[2,0,4].map(x=>D[i].i[x]):D[i].i.slice(i?0:2,i?3:5);
+// Geri sayım: süre bitince gün açılır ve ekran kendiliğinden yenilenir
+const sayac=i=>`<div class="sayac" role="timer" data-t="${camp(i).getTime()}"></div>`;
+const tik=()=>{const e=document.querySelector('.sayac');if(!e)return;const s=Math.ceil((e.dataset.t-Date.now())/1000);if(s<=0){render();return}const g=Math.floor(s/86400),v=[[g,'gün'],[Math.floor(s/3600)%24,'saat'],[Math.floor(s/60)%60,'dakika'],[s%60,'saniye']].slice(g?0:1);e.innerHTML=v.map(x=>`<span><b>${String(x[0]).padStart(2,'0')}</b>${x[1]}</span>`).join('')};
+setInterval(tik,1000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)tik()});
 const now=(c,n,x)=>{const box=(k,a,b,btn)=>`<div class="now" style="--c:${D[k].r}"><p>${a}</p><h2>${b}</h2>${btn}</div>`,K='<button class="big o" data-go="kart">Paylaşım kartım</button>';
 if(n==13)return box(12,'Bütün günler tamam','Kampı bitirdin!','<button class="big" data-go="kart">Kartını al</button>');
-if(c<0&&x==0){const k=kala(0);return box(0,k==1?'Kamp yarın başlıyor!':'Kampa '+k+' gün var',"4 Ocak'ta birlikte başlıyoruz",'<button class="big" data-go="isinma">2 dakikalık ısınma</button>'+K)}
-if(c<0)return box(x,'Bugünlük bu kadar, harikasın!',`${x+1}. gün ${acil(x)}`,K);
+if(c<0&&x==0){const k=kala(0);return box(0,k==1?'Kamp yarın başlıyor!':'Kampa '+k+' gün var',"4 Ocak'ta birlikte başlıyoruz",sayac(0)+'<button class="big" data-go="isinma">2 dakikalık ısınma</button>'+K)}
+if(c<0)return box(x,'Bugünlük bu kadar, harikasın!',`${x+1}. gün ${acil(x)}`,sayac(x)+K);
 return box(c,(c+1)+'. gün, '+cdt(c),D[c].t,`<button class="big" data-go="gun-${c+1}">${firstOf(c)!==ord(c)[0]?'Devam et':(c+1)+'. güne başla'}</button>`)};
 const V={
 home(){col(-1);const j=joined(),c=curDay(),n=total(),x=nextD();
 app.innerHTML=`<div class="hero"><h1>@peloylaa A1 kampı</h1><p>${j?(n?n+' / 13 gün tamam':'Yolculuk başlıyor!'):'13 günde Almancanın temelini birlikte atıyoruz.'}</p><div class="duo">${pic('elif')}${pic('jonas')}</div></div>${warn()}${S.ans.onizleme=='1'?'<div class="warn">Önizleme açık: bütün günler yalnızca bu telefonda açık, takipçilerinde kilitli.<button class="big" id="onk" style="margin-top:12px">Kilidi geri getir</button></div>':''}
-${j?now(c,n,x):''}
+${j?now(c,n,x):x==0?'<div class="now"><p>Kampın başlamasına</p>'+sayac(0)+'</div>':''}
 <h2 style="margin-top:28px">Yol haritası</h2><ol class="road">${D.map((d,i)=>`<li><button data-go="${j?'gun-'+(i+1):'program'}" class="${j&&i==c?'bugun':''}${openD(i)?'':' kilit'}" ${j&&!openD(i)?'disabled':''} style="--d:${d.r}"><i>${pic(yuz(i)[0])}${fullD(i)?'<u>✓</u>':openD(i)?'':'<u class="kl"><svg viewBox="0 0 24 24" aria-label="Kilitli"><path d="M7 11V8a5 5 0 0 1 10 0v3" fill="none" stroke="#fff" stroke-width="2.6"/><rect x="5" y="11" width="14" height="9" rx="2" fill="#fff"/></svg></u>'}</i><span><b>${d.t}</b><small>${i+1}. gün, ${openD(i)?cdt(i):cdt(i)+"'ta açılıyor"}</small></span></button></li>`).join('')}</ol>
 ${j?`<div class="links"><button data-go="hata">Hata defterim${Object.keys(S.err).length?' ('+Object.keys(S.err).length+')':''}</button><button data-go="gramer">Bütün gramer konuları</button><button data-go="kart">Paylaşım kartım</button><button data-go="ayar">Ayarlar</button></div>`:bar('<button class="big" data-go="program">Kampa katıl</button>')}`},
 program(){col(-1);app.innerHTML=topb('Programını seç','','')+'<p>Günde ne kadar vaktin var? Sonradan Ayarlar\'dan değiştirebilirsin.</p>'+choose();app.querySelectorAll('[data-m]').forEach(b=>b.onclick=()=>{mut(()=>{S.mode=b.dataset.m;S.ans.prog='1'});go('hazir')})},
@@ -247,7 +251,7 @@ kart(){V.home();share()}
 const render=()=>{mute();$('over').hidden=true;const[h,a,b]=decodeURIComponent(location.hash.slice(1)).split('-'),i=a-1,ok=D[i];if(!joined()&&h!='program'&&h!=''&&h!='onizleme')return location.replace('#');
 if(h=='onizleme'&&a=='pelin'){mut(()=>S.ans.onizleme='1');return location.replace('#')}
 if(ok&&['gun','bitti','adim','ara','konu'].includes(h)&&!openD(i))return location.replace('#');
-if(['gun','bitti'].includes(h)&&ok)V[h](i);else if(['adim','ara','konu'].includes(h)&&ok&&b!==undefined)V[h](i,+b);else if(['program','hazir','isinma','hata','gramer','ayar','kart'].includes(h))V[h]();else V.home();scrollTo(0,0)};
+if(['gun','bitti'].includes(h)&&ok)V[h](i);else if(['adim','ara','konu'].includes(h)&&ok&&b!==undefined)V[h](i,+b);else if(['program','hazir','isinma','hata','gramer','ayar','kart'].includes(h))V[h]();else V.home();tik();scrollTo(0,0)};
 app.addEventListener('click',e=>{if(e.target.id=='onk'){mut(()=>S.ans.onizleme='0');render();return}const b=e.target.closest('[data-go]');if(b)go(b.dataset.go)});addEventListener('hashchange',render);
 
 // Hikâye kartı: 1080x1920 resim
